@@ -7,6 +7,7 @@
 
 import Foundation
 import NitroModules
+import UniformTypeIdentifiers
 
 final class HybridMMKVPlatformContext: HybridMMKVPlatformContextSpec {
   static var directory: FileManager.SearchPathDirectory {
