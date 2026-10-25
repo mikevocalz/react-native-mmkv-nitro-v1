@@ -83,7 +83,6 @@ export function createMockMMKV(
     checkContentChanged: () => {
       // no-op
     },
-    name: 'MMKV',
     dispose: () => {},
     equals: () => {
       return false

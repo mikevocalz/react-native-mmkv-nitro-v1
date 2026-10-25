@@ -1,8 +1,12 @@
 // Mock for react-native-nitro-modules in Jest environment
 module.exports = {
   NitroModules: {
+    // Nitro V1: generated `#nitro/*` runtime modules resolve classes lazily
+    // through getHybridClass(). MMKV has its own mock, so these are never used.
+    getHybridClass: jest.fn(() => {
+      return class {}
+    }),
     createHybridObject: jest.fn(() => {
-      // Return a mock object that won't be used since MMKV has its own mock
       return {}
     }),
   },

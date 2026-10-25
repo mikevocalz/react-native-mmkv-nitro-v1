@@ -131,7 +131,6 @@ export function createMMKV(
     },
     dispose: () => {},
     equals: () => false,
-    name: 'MMKV',
     addOnValueChangedListener: (listener) => {
       listeners.add(listener)
       return {
