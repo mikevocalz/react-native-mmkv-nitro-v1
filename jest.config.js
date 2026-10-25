@@ -15,7 +15,8 @@ module.exports = {
       moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
       testPathIgnorePatterns: ['<rootDir>/packages/react-native-mmkv/lib/'],
       moduleNameMapper: {
-        '^react-native-nitro-modules$': '<rootDir>/packages/react-native-mmkv/__mocks__/react-native-nitro-modules.js'
+        '^react-native-nitro-modules$': '<rootDir>/packages/react-native-mmkv/__mocks__/react-native-nitro-modules.js',
+        '^nitro-core$': '<rootDir>/packages/react-native-mmkv/__mocks__/nitro-core.js'
       },
       collectCoverageFrom: [
         'packages/react-native-mmkv/src/**/*.{ts,tsx}',
