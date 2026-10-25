@@ -7,13 +7,15 @@
 
 #pragma once
 
-#include "HybridMMKVFactorySpec.hpp"
+#include <NitroMmkv/HybridMMKVFactorySpec.hpp>
 
 namespace margelo::nitro::mmkv {
 
 class HybridMMKVFactory final : public HybridMMKVFactorySpec {
 public:
-  HybridMMKVFactory() : HybridObject(TAG) {}
+  static constexpr auto TAG = "MMKVFactory";
+
+  HybridMMKVFactory() = default;
 
 public:
   std::string getDefaultMMKVInstanceId() override;

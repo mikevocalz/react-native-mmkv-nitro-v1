@@ -8,12 +8,12 @@
 #include "HybridMMKV.hpp"
 #include "MMKVTypes.hpp"
 #include "MMKVValueChangedListenerRegistry.hpp"
-#include "ManagedMMBuffer.hpp"
+#include "MMBuffer+toArrayBuffer.hpp"
 #include <NitroModules/NitroLogger.hpp>
 
 namespace margelo::nitro::mmkv {
 
-HybridMMKV::HybridMMKV(const Configuration& config) : HybridObject(TAG) {
+HybridMMKV::HybridMMKV(const Configuration& config) {
   MMKVMode mmkvMode = getMMKVMode(config);
   if (config.readOnly.value_or(false)) {
     mmkvMode = mmkvMode | MMKVMode::MMKV_READ_ONLY;
@@ -103,7 +103,7 @@ struct overloaded : Ts... {
 template <class... Ts>
 overloaded(Ts...) -> overloaded<Ts...>;
 
-void HybridMMKV::set(const std::string& key, const std::variant<bool, std::shared_ptr<ArrayBuffer>, std::string, double>& value) {
+void HybridMMKV::set(const std::string& key, const std::variant<bool, ArrayBuffer, std::string, double>& value) {
   if (key.empty()) [[unlikely]] {
     throw std::runtime_error("Cannot set a value for an empty key!");
   }
@@ -113,9 +113,9 @@ void HybridMMKV::set(const std::string& key, const std::variant<bool, std::share
                                             // boolean
                                             return instance->set(b, key);
                                           },
-                                          [&](const std::shared_ptr<ArrayBuffer>& buf) {
+                                          [&](const ArrayBuffer& buf) {
                                             // ArrayBuffer
-                                            MMBuffer buffer(buf->data(), buf->size(), MMBufferCopyFlag::MMBufferNoCopy);
+                                            MMBuffer buffer(buf.data(), buf.size(), MMBufferCopyFlag::MMBufferNoCopy);
                                             return instance->set(std::move(buffer), key);
                                           },
                                           [&](const std::string& string) {
@@ -165,11 +165,11 @@ std::optional<double> HybridMMKV::getNumber(const std::string& key) {
   }
 }
 
-std::optional<std::shared_ptr<ArrayBuffer>> HybridMMKV::getBuffer(const std::string& key) {
+std::optional<ArrayBuffer> HybridMMKV::getBuffer(const std::string& key) {
   MMBuffer result;
   bool hasValue = instance->getBytes(key, result);
   if (hasValue) {
-    return std::make_shared<ManagedMMBuffer>(std::move(result));
+    return toArrayBuffer(std::move(result));
   } else {
     return std::nullopt;
   }
@@ -209,7 +209,7 @@ void HybridMMKV::recrypt(const std::optional<std::string>& key) {
   }
 }
 
-void HybridMMKV::encrypt(const std::string& key, std::optional<EncryptionType> encryptionType) {
+void HybridMMKV::encrypt(const std::string& key, const std::optional<EncryptionType>& encryptionType) {
   bool isAes256Encryption = encryptionType == EncryptionType::AES_256;
   bool successful = instance->reKey(key, isAes256Encryption);
   if (!successful) {
@@ -233,15 +233,15 @@ void HybridMMKV::checkContentChanged() {
   instance->checkContentChanged();
 }
 
-Listener HybridMMKV::addOnValueChangedListener(const std::function<void(const std::string& /* key */)>& onValueChanged) {
+Listener HybridMMKV::addOnValueChangedListener(const Callback<void(const std::string& /* key */)>& onValueChanged) {
   // Add listener
   auto mmkvID = instance->mmapID();
   auto listenerID = MMKVValueChangedListenerRegistry::addListener(mmkvID, onValueChanged);
 
-  return Listener([=]() {
+  return Listener(Callback<void()>::make([=]() {
     // remove()
     MMKVValueChangedListenerRegistry::removeListener(mmkvID, listenerID);
-  });
+  }));
 }
 
 MMKVMode HybridMMKV::getMMKVMode(const Configuration& config) {
