@@ -1,11 +1,26 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, Apple, type HybridObject } from 'nitro-core'
 import type { EncryptionType } from './MMKVFactory.nitro'
 
 export interface Listener {
   remove: () => void
 }
 
-export interface MMKV extends HybridObject<{ ios: 'c++'; android: 'c++' }> {
+export * from '#nitro/MMKV'
+
+/**
+ * A single MMKV storage instance. Instances are created through
+ * {@linkcode MMKVFactory.createMMKV | MMKVFactory.createMMKV(...)}, so this
+ * class has no public constructor.
+ */
+@Apple({
+  language: 'c++',
+  implementation: { className: 'HybridMMKV', include: '"HybridMMKV.hpp"' },
+})
+@Android({
+  language: 'c++',
+  implementation: { className: 'HybridMMKV', include: '"HybridMMKV.hpp"' },
+})
+export declare class MMKV extends HybridObject {
   /**
    * Get the ID of this {@linkcode MMKV} instance.
    */
