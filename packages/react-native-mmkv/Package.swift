@@ -15,10 +15,15 @@ package.dependencies += [
   .package(url: "https://github.com/Tencent/MMKV.git", revision: "23d652c17e8c2023bb50f1c92e862a2304eaa2a2"),
 ]
 
-// Optional build-time log level (0 = Debug ... 4 = None), same switch the
-// podspec read from $MMKVLogLevel / MMKV_LOG_LEVEL.
+// MMKVCore compiles as Objective-C++ (its Package.swift passes -x objective-c++),
+// and MMKV.h declares NSString-keyed members only under __OBJC__. Every
+// translation unit that includes MMKV.h must see the same class layout, so the
+// C++ targets compile as Objective-C++ too, as the 4.3.2 podspec did.
+// The optional MMKV_LOG_LEVEL (0 = Debug ... 4 = None) replaces the podspec's
+// $MMKVLogLevel / MMKV_LOG_LEVEL switch.
 let mmkvLogLevel = Context.environment["MMKV_LOG_LEVEL"]
-let mmkvCxxSettings: [CXXSetting] = mmkvLogLevel.map { [.define("MMKV_LOG_LEVEL", to: $0)] } ?? []
+let mmkvCxxSettings: [CXXSetting] = [.unsafeFlags(["-x", "objective-c++"])]
+  + (mmkvLogLevel.map { [.define("MMKV_LOG_LEVEL", to: $0)] } ?? [])
 
 addNitrogenTargets(
   to: package,
