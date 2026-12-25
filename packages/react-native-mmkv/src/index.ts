@@ -1,5 +1,5 @@
-// Installs the Nitro V1 runtime (TurboModule, proxy and dispatcher).
-import 'react-native-nitro-modules'
+// Installs the Nitro V1 runtime on native platforms (a no-op on web).
+import './installNitro/installNitro'
 
 // All types
 export type { MMKV } from './specs/MMKV.nitro'
