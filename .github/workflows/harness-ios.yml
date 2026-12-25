@@ -6,17 +6,17 @@ on:
       device_model:
         description: "iOS Simulator device model"
         required: false
-        default: "iPhone 16 Pro"
+        default: "iPhone 18 Pro"
         type: string
       ios_version:
         description: "iOS version"
         required: false
-        default: "18.6"
+        default: "27.0"
         type: string
       xcode_version:
         description: "Xcode version"
         required: false
-        default: "26.2.0"
+        default: "27.1"
         type: string
   push:
     branches:
@@ -28,8 +28,9 @@ on:
       - "**/nitrogen/generated/ios/**"
       - "packages/react-native-mmkv/cpp/**"
       - "packages/react-native-mmkv/ios/**"
-      - "**/Podfile.lock"
+      - "**/Package.swift"
       - "**/*.podspec"
+      - "**/bun.lock"
       - "**/react-native.config.js"
       - "**/nitro.json"
       - "example/__tests__/**"
@@ -42,8 +43,9 @@ on:
       - "**/nitrogen/generated/ios/**"
       - "packages/react-native-mmkv/cpp/**"
       - "packages/react-native-mmkv/ios/**"
-      - "**/Podfile.lock"
+      - "**/Package.swift"
       - "**/*.podspec"
+      - "**/bun.lock"
       - "**/react-native.config.js"
       - "**/nitro.json"
       - "example/__tests__/**"
@@ -51,16 +53,16 @@ on:
 
 env:
   # Device configuration - can be overridden by workflow_dispatch inputs
-  DEVICE_MODEL: ${{ github.event.inputs.device_model || 'iPhone 16 Pro' }}
-  IOS_VERSION: ${{ github.event.inputs.ios_version || '18.6' }}
-  XCODE_VERSION: ${{ github.event.inputs.xcode_version || '26.2.0' }}
-  USE_CCACHE: 1
-  DEVELOPER_DIR: /Applications/Xcode_${{ github.event.inputs.xcode_version || '26.2.0' }}.app/Contents/Developer
+  DEVICE_MODEL: ${{ github.event.inputs.device_model || 'iPhone 18 Pro' }}
+  IOS_VERSION: ${{ github.event.inputs.ios_version || '27.0' }}
+  XCODE_VERSION: ${{ github.event.inputs.xcode_version || '27.1' }}
 
 jobs:
   harness_ios_new:
     name: Harness iOS (new architecture)
-    runs-on: macos-latest
+    # Nitro V1 ships Package.swift with swift-tools-version 6.4, which needs
+    # Xcode 27.
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -68,41 +70,35 @@ jobs:
       - name: Install npm dependencies (bun)
         run: bun install
 
-      - name: Restore ccache
-        uses: hendrikmuhs/ccache-action@v1.2
-
-      - name: Setup Ruby (bundle)
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: 3.4.9
-          bundler-cache: true
-          working-directory: example
-
       - name: Select Xcode ${{ env.XCODE_VERSION }}
-        run: sudo xcode-select -s "/Applications/Xcode_${{ env.XCODE_VERSION }}.app/Contents/Developer"
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
+          xcodebuild -version
 
-      - name: Restore Pods cache
+      - name: Restore React Native and Hermes downloads
         uses: actions/cache@v5
         with:
-          path: example/ios/Pods
-          key: ${{ runner.os }}-pods-${{ hashFiles('**/Podfile.lock', '**/Gemfile.lock') }}
+          path: ~/Library/Caches/ReactNative
+          key: ${{ runner.os }}-${{ runner.arch }}-rn-spm-artifacts-${{ hashFiles('bun.lock') }}
 
-      - name: Install Pods
+      - name: Set up SwiftPM packages
         working-directory: example
-        run: bun pods
+        run: bun spm --yes
 
       - name: Build iOS app
         working-directory: example/ios
-        run: "set -o pipefail && xcodebuild \
-          CC=clang CPLUSPLUS=clang++ LD=clang LDPLUSPLUS=clang++ \
-          -derivedDataPath build -UseModernBuildSystem=YES \
-          -workspace MmkvExample.xcworkspace \
-          -scheme MmkvExample \
-          -sdk iphonesimulator \
-          -configuration Debug \
-          -destination 'generic/platform=iOS Simulator' \
-          build \
-          CODE_SIGNING_ALLOWED=NO"
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -derivedDataPath build \
+            -project MmkvExample.xcodeproj \
+            -scheme MmkvExample \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            ARCHS=arm64 \
+            build \
+            CODE_SIGNING_ALLOWED=NO
 
       - name: Setup iOS Simulator
         uses: futureware-tech/simulator-action@v5
@@ -119,5 +115,8 @@ jobs:
 
       - name: Run Harness E2E tests
         working-directory: example
+        env:
+          HARNESS_IOS_DEVICE: ${{ env.DEVICE_MODEL }}
+          HARNESS_IOS_VERSION: ${{ env.IOS_VERSION }}
         run: |
           bun run test:harness --harnessRunner ios
