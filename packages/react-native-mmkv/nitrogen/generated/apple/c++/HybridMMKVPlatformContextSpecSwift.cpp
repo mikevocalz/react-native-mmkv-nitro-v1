@@ -21,8 +21,8 @@ namespace margelo::nitro::mmkv {
   // Methods
 
   swift::String HybridMMKVPlatformContextSpecSwift::getBaseDirectory() {
-    auto __result = withSwiftResult<swift::String>([&](void* __outResult) {
-      return _swiftPart.getBaseDirectory(__outResult);
+    auto __result = receiveSwiftResult<swift::String>([&](const void* __onResult) {
+      return _swiftPart.getBaseDirectory(__onResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -31,8 +31,8 @@ namespace margelo::nitro::mmkv {
   }
 
   swift::Optional<swift::String> HybridMMKVPlatformContextSpecSwift::getAppGroupDirectory() {
-    auto __result = withSwiftResult<swift::Optional<swift::String>>([&](void* __outResult) {
-      return _swiftPart.getAppGroupDirectory(__outResult);
+    auto __result = receiveSwiftResult<swift::Optional<swift::String>>([&](const void* __onResult) {
+      return _swiftPart.getAppGroupDirectory(__onResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
