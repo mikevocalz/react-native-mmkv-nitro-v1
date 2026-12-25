@@ -7,9 +7,9 @@
 
 #pragma once
 
+#include "MMKVTypes.hpp"
 #include <NitroMmkv/Configuration.hpp>
 #include <NitroMmkv/HybridMMKVSpec.hpp>
-#include "MMKVTypes.hpp"
 
 namespace margelo::nitro::mmkv {
 
