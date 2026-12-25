@@ -28,6 +28,8 @@
     "cpp/**/*.h",
     "cpp/**/*.hpp",
     "cpp/**/*.cpp",
+    "qnx/**/*.hpp",
+    "qnx/**/*.cpp",
     "app.plugin.js",
     "nitro.json",
     "Package.swift",

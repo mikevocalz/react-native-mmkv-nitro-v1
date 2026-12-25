@@ -29,6 +29,7 @@ jobs:
         path:
         - 'packages/react-native-mmkv/android/src/main/cpp'
         - 'packages/react-native-mmkv/cpp'
+        - 'packages/react-native-mmkv/qnx'
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
