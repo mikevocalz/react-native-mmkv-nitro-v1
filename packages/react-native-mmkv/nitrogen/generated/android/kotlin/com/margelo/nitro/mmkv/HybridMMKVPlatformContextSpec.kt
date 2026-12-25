@@ -82,8 +82,7 @@ abstract class HybridMMKVPlatformContextSpec: HybridObject() {
     @DoNotStrip
     @Keep
     private fun constructor_cxx(): HybridMMKVPlatformContextSpec {
-      val __result = HybridMMKVPlatformContext.constructor()
-      return __result
+      return HybridMMKVPlatformContext.constructor()
     }
   }
 }

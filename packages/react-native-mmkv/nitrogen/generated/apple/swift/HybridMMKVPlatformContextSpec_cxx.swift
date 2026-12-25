@@ -7,6 +7,7 @@
 internal import NitroModules
 internal import CxxStdlib
 internal import NitroMmkvAppleCxx
+internal import NitroModulesAppleCxx
 
 /**
  * A class implementation that bridges HybridMMKVPlatformContextSpec over to C++.
@@ -129,20 +130,24 @@ public final class HybridMMKVPlatformContextSpec_cxx {
 
   // Methods
 
-  public final func getBaseDirectory(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func getBaseDirectory(__onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.getBaseDirectory()
-      __outResult.assumingMemoryBound(to: String.self).initialize(to: value)
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func getAppGroupDirectory(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func getAppGroupDirectory(__onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.getAppGroupDirectory()
-      __outResult.assumingMemoryBound(to: String?.self).initialize(to: value)
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
