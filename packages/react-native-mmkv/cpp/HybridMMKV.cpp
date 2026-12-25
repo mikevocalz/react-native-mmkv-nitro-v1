@@ -252,7 +252,14 @@ MMKVMode HybridMMKV::getMMKVMode(const Configuration& config) {
     case Mode::SINGLE_PROCESS:
       return ::mmkv::MMKV_SINGLE_PROCESS;
     case Mode::MULTI_PROCESS:
+#ifdef RN_MMKV_SINGLE_PROCESS_ONLY
+      // Set by builds whose MMKV core has no working interprocess file locks (react-native-qnx on QNX
+      // and Marathon). Opening the instance anyway would run it unlocked, so refuse instead.
+      throw std::runtime_error("mmkv/multi-process-unsupported: `mode: 'multi-process'` is not available on this platform. "
+                               "Use a separate MMKV id per process.");
+#else
       return ::mmkv::MMKV_MULTI_PROCESS;
+#endif
   }
   throw std::runtime_error("Invalid MMKV Mode value!");
 }

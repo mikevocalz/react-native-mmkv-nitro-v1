@@ -11,8 +11,14 @@
 // Platform-specific MMKV includes
 #ifdef __ANDROID__
 #include <MMKV/MMKV.h>
+#else
+#include <MMKVCore/MMKV.h>
+#endif
 
-// On Android, bring global namespace types into mmkv namespace for consistency
+#ifndef MMKV_APPLE
+// Outside Apple platforms the MMKV core declares these types in the global namespace: on Android, and in
+// the POSIX core that react-native-qnx builds for QNX and Marathon. Bring them into mmkv:: for consistency.
+// iOS already has everything in mmkv:: namespace.
 namespace mmkv {
 using MMKV = ::MMKV;
 using MMKVMode = ::MMKVMode;
@@ -29,10 +35,6 @@ constexpr auto MMKV_SINGLE_PROCESS = ::MMKV_SINGLE_PROCESS;
 constexpr auto MMKV_MULTI_PROCESS = ::MMKV_MULTI_PROCESS;
 constexpr auto MMKV_READ_ONLY = ::MMKVMode::MMKV_READ_ONLY;
 } // namespace mmkv
-
-#else
-#include <MMKVCore/MMKV.h>
-// iOS already has everything in mmkv:: namespace
 #endif
 
 /**
