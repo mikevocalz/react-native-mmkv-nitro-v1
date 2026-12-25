@@ -1,4 +1,4 @@
-name: 'Update Lockfiles (bun.lock + Podfile.lock)'
+name: 'Update Lockfiles (bun.lock)'
 
 on:
   push:
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   update-lockfiles:
-    name: "Update lockfiles (Podfile.lock)"
+    name: "Update lockfiles (bun.lock)"
     if: github.actor == 'dependabot[bot]'
     runs-on: macOS-latest
     steps:
@@ -28,28 +28,14 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
 
-      - name: Setup Ruby (bundle)
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: 3.4.9
-          bundler-cache: true
-          working-directory: example/ios
-
       - run: |
           bun install
-
-          cd example
-          bundle install
-          bun pods
-          cd ..
 
           cd docs
           bun install
           cd ..
 
           git add bun.lock
-          git add example/ios/Podfile.lock
-          git add example/Gemfile.lock
 
           git config --global user.name 'dependabot[bot]'
           git config --global user.email 'dependabot[bot]@users.noreply.github.com'

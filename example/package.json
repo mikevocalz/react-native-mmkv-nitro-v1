@@ -5,6 +5,7 @@
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
+    "spm": "react-native spm",
     "lint": "eslint \"**/*.{js,ts,tsx}\" --fix && prettier --write \"**/*.{js,ts,tsx}\"",
     "lint-ci": "eslint \"**/*.{js,ts,tsx}\" --max-warnings=0 -f @jamesacarr/github-actions && prettier --check \"**/*.{js,ts,tsx}\"",
     "start": "react-native start",
@@ -12,19 +13,15 @@
     "test:harness": "react-native-harness",
     "web:proxy": "node ./scripts/web-proxy.mjs",
     "web:dev": "node ./scripts/web-dev.mjs",
-    "bundle-install": "bundle install",
-    "pods": "bundle install && cd ios && bundle exec pod install",
     "build:android-release": "cd android && ./gradlew assembleRelease --no-daemon"
   },
   "dependencies": {
-    "@react-native/new-app-screen": "0.88.0",
     "react": "19.3.0",
     "react-native": "0.88.0",
     "http-proxy": "^1.18.1",
     "react-dom": "19.3.0",
     "react-native-mmkv": "*",
     "react-native-nitro-modules": "1.0.0-nightly.145.g8bde43445887",
-    "react-native-safe-area-context": "^5.8.0",
     "react-native-web": "~0.21.0"
   },
   "devDependencies": {
